@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, FileText, PackageCheck, Search, ShieldAlert, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, FileText, PackageCheck, Printer, Search, ShieldAlert, XCircle } from 'lucide-react';
 import { useAdminMutation } from '@/hooks/useAdmin';
 import { useItemPrivate, useStatusHistory } from '@/hooks/useItems';
 import { getAdminClaim, getCompetingClaims, releaseClaim, updateClaim } from '@/services/admin.service';
@@ -160,6 +160,11 @@ export default function AdminClaimReviewPage() {
               </Button>
             </>
           )}
+          {['approved', 'released'].includes(s) && (
+            <Button to={`/admin/claims/${id}/slip`} target="_blank" rel="noreferrer" variant="outline" icon={Printer}>
+              Print release slip
+            </Button>
+          )}
           {s === 'approved' && (
             <>
               <Button variant="danger-outline" icon={XCircle} onClick={() => setDialog('reject')}>
@@ -180,7 +185,8 @@ export default function AdminClaimReviewPage() {
       )}
       {s === 'approved' && (
         <Alert tone="success" title="Approved — waiting for pickup">
-          Record the release when the claimant collects the item with a valid CvSU ID.
+          Print the release slip for the claimant to sign at the UCSS Office, then record the release when they
+          collect the item with a valid CvSU ID.
         </Alert>
       )}
 

@@ -58,3 +58,33 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --------------------------------------------------------------- printing */
+/* Release slip: one A4 sheet, two equal copies separated by a cut line.
+   277mm printable height (297 − 2×10mm margins) = 2 × 131mm copies + 15mm cut line. */
+.slip-copy {
+  height: 131mm;
+  overflow: hidden;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .slip-sheet {
+    width: 190mm;
+  }
+  .slip-copy {
+    break-inside: avoid;
+  }
+}

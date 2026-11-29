@@ -37,6 +37,7 @@ const AdminLocationsPage = lazy(() => import('@/pages/admin/AdminLocationsPage')
 const ReportsPage = lazy(() => import('@/pages/admin/ReportsPage'));
 const AdminActivityLogsPage = lazy(() => import('@/pages/admin/AdminActivityLogsPage'));
 const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'));
+const ReleaseSlipPage = lazy(() => import('@/pages/admin/ReleaseSlipPage'));
 
 /** Old edit links: editing is a modal on the report page now. */
 function EditRedirect() {
@@ -122,6 +123,15 @@ export const router = createBrowserRouter([
       },
 
       // ----------------------------------------------------------------- admin
+      {
+        // Printable page: no sidebar or header.
+        path: 'admin/claims/:id/slip',
+        element: (
+          <RequireAuth>
+            <RequireRole roles={ADMIN_ROLES}>{page(ReleaseSlipPage)}</RequireRole>
+          </RequireAuth>
+        ),
+      },
       {
         path: 'admin',
         element: (
