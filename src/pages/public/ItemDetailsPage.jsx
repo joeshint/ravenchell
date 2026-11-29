@@ -8,7 +8,6 @@ import {
   EyeOff,
   Hash,
   ImageOff,
-  Landmark,
   MapPin,
   PackageCheck,
   Pencil,
@@ -17,6 +16,10 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useReportLink } from '@/hooks/useReportLink';
+import { useInShell } from '@/components/layout/shell-context';
+import { PUBLIC_STATUSES } from '@/services/items.service';
+import { cn } from '@/utils/cn';
 import { useDeleteReport, useItem, useItemPrivate, useStatusHistory } from '@/hooks/useItems';
 import { useMyActiveClaimForItem } from '@/hooks/useClaims';
 import { CLAIM_STATUS } from '@/lib/constants';
@@ -28,6 +31,7 @@ import { Card, CardBody, CardHeader } from '@/components/common/Card';
 import { Alert, ErrorState, Skeleton } from '@/components/common/Feedback';
 import { ConfirmDialog } from '@/components/common/Modal';
 import { StatusTimeline } from '@/components/items/StatusTimeline';
+import { EditReportDialog } from '@/components/forms/EditReportDialog';
 import { NotFoundPage } from './ErrorPages';
 
 const EDITABLE = { lost: 'pending', found: 'pending_verification' };
@@ -112,6 +116,7 @@ function OwnerPanel({ type, item }) {
   const history = useStatusHistory(type === 'lost' ? 'lost_item' : 'found_item', item.id);
   const del = useDeleteReport(type);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
   const editable = item.status === EDITABLE[type];
   const p = priv.data;
 
@@ -138,7 +143,7 @@ function OwnerPanel({ type, item }) {
           action={
             editable && (
               <div className="flex gap-2">
-                <Button to={`/my-reports/${type}/${item.id}/edit`} variant="outline" size="sm" icon={Pencil}>
+                <Button variant="outline" size="sm" icon={Pencil} onClick={() => setEditing(true)}>
                   Edit
                 </Button>
                 <Button variant="danger-outline" size="sm" icon={Trash2} onClick={() => setConfirmDelete(true)}>
@@ -172,6 +177,7 @@ function OwnerPanel({ type, item }) {
           </div>
         </CardBody>
       </Card>
+      {editing && <EditReportDialog type={type} id={item.id} onClose={() => setEditing(false)} />}
       <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
@@ -187,12 +193,15 @@ function OwnerPanel({ type, item }) {
 
 export default function ItemDetailsPage({ type }) {
   const { id } = useParams();
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
+  const inShell = useInShell();
+  const reportFound = useReportLink('found');
   const { data: item, isPending, isError, error, refetch } = useItem(type, id);
+  const wrap = inShell ? '' : 'container-page py-8 lg:py-10';
 
   if (isPending) {
     return (
-      <div className="container-page grid gap-8 py-10 lg:grid-cols-2">
+      <div className={cn('grid gap-8 lg:grid-cols-2', wrap)}>
         <Skeleton className="aspect-[4/3] rounded-2xl" />
         <div className="space-y-4">
           <Skeleton className="h-4 w-24" />
@@ -205,7 +214,7 @@ export default function ItemDetailsPage({ type }) {
   }
   if (isError) {
     return (
-      <div className="container-page py-10">
+      <div className={wrap}>
         <ErrorState error={error} onRetry={refetch} />
       </div>
     );
@@ -217,10 +226,11 @@ export default function ItemDetailsPage({ type }) {
   const isLost = type === 'lost';
   const date = isLost ? item.date_lost : item.date_found;
   const time = formatTime(isLost ? item.time_lost : item.time_found);
-  const notPublic = isLost ? !['approved', 'resolved'].includes(item.status) : !['verified', 'claimed', 'released'].includes(item.status);
+  const closed = isLost ? item.status === 'resolved' : ['claimed', 'released'].includes(item.status);
+  const notPublic = !closed && !PUBLIC_STATUSES[type].includes(item.status);
 
   return (
-    <div className="container-page py-8 lg:py-10">
+    <div className={wrap}>
       <Link to={`/${type}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-800">
         <ArrowLeft className="size-4" /> Back to {type} items
       </Link>
@@ -228,6 +238,11 @@ export default function ItemDetailsPage({ type }) {
       {notPublic && (
         <Alert tone="info" className="mt-4" title="This report is not publicly listed">
           Only you and administrators can see it right now (status: {item.status.replace('_', ' ')}).
+        </Alert>
+      )}
+      {closed && (
+        <Alert tone="success" className="mt-4" title={isLost ? 'This item has been recovered' : 'This item has been claimed'}>
+          It is no longer shown in the public listings. The record is kept by the administrators.
         </Alert>
       )}
 
@@ -273,15 +288,12 @@ export default function ItemDetailsPage({ type }) {
                 <Detail icon={Clock} label="Approximate time">
                   {time ?? 'Not specified'}
                 </Detail>
-                <Detail icon={Landmark} label="Campus">
-                  {item.campus?.name ?? '—'}
-                </Detail>
-                <Detail icon={MapPin} label={isLost ? 'Last known location' : 'Location found'}>
+                <Detail icon={MapPin} label={isLost ? 'Nearest location (last seen)' : 'Nearest location (where found)'}>
                   {[item.location?.name, item.location_details].filter(Boolean).join(' — ') || 'Not specified'}
                 </Detail>
                 {!isLost && (
                   <Detail icon={PackageCheck} label="Currently kept at">
-                    {item.custody ? `${item.custody.name}${item.custody.campus ? ` — ${item.custody.campus.name}` : ''}` : 'Not specified'}
+                    {item.custody?.name ?? 'Not specified'}
                   </Detail>
                 )}
                 <Detail icon={CalendarDays} label="Reported">
@@ -298,15 +310,10 @@ export default function ItemDetailsPage({ type }) {
                 <CardBody className="space-y-3">
                   <p className="font-semibold text-slate-900">Have you found this item?</p>
                   <p className="text-sm text-slate-600">
-                    Please turn it in to the security office or the Office of Student Affairs, then report it as found so
-                    the owner can claim it.
+                    Please turn it in to the University Civil Security Services (UCSS) Office, then report it as found
+                    so the owner can claim it.
                   </p>
-                  <Button
-                    to={isAuthenticated ? '/report/found' : '/login'}
-                    state={isAuthenticated ? undefined : { from: { pathname: '/report/found' } }}
-                    variant="outline"
-                    icon={PackageCheck}
-                  >
+                  <Button {...reportFound} variant="outline" icon={PackageCheck}>
                     Report as found
                   </Button>
                 </CardBody>

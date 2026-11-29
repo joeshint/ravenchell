@@ -6,6 +6,7 @@ import { Logo } from '@/components/common/Logo';
 import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 import { ScrollToTop } from './ScrollToTop';
+import { ShellContext } from './shell-context';
 
 /**
  * Sidebar layout shared by the user area and the admin area.
@@ -112,7 +113,9 @@ export function AppShell({ navGroups, sidebarBadge, sidebarFooter }) {
         </header>
         <main id="main" className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <div className="mx-auto max-w-6xl">
-            <Outlet />
+            <ShellContext value>
+              <Outlet />
+            </ShellContext>
           </div>
         </main>
       </div>

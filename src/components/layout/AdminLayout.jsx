@@ -32,7 +32,7 @@ const NAV = [
     items: [
       { to: '/admin/users', label: 'Users', icon: Users },
       { to: '/admin/categories', label: 'Categories', icon: Tags },
-      { to: '/admin/locations', label: 'Campus Locations', icon: MapPin },
+      { to: '/admin/locations', label: 'Locations', icon: MapPin },
     ],
   },
   {

@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
-import { FOUND_STATUS, LOST_STATUS } from '@/lib/constants';
-import { PUBLIC_STATUSES } from '@/services/items.service';
-import { useCampuses, useCategories } from '@/hooks/useLookups';
+import { useCategories, useMainCampusLocations } from '@/hooks/useLookups';
 import { Input, Select } from '@/components/common/FormControls';
 import { Button } from '@/components/common/Button';
+import { Combobox } from '@/components/common/Combobox';
 
 /** Search box that pushes its value up after the user stops typing. */
 function SearchBox({ initial, onSearch, placeholder }) {
@@ -47,16 +46,15 @@ function SearchBox({ initial, onSearch, placeholder }) {
 }
 
 /**
- * filters: { q, category, campus, status, from, to, sort, view }
+ * filters: { q, category, location, from, to, sort, view }
  * onChange(patch): merge into the URL search params (page resets).
  */
 export function ItemFilters({ type, filters, onChange, onReset, resetKey = 0 }) {
   const [open, setOpen] = useState(false);
   const { data: categories = [] } = useCategories();
-  const { data: campuses = [] } = useCampuses();
-  const statusMap = type === 'lost' ? LOST_STATUS : FOUND_STATUS;
+  const { data: locations = [] } = useMainCampusLocations();
   const dateLabel = type === 'lost' ? 'Date lost' : 'Date found';
-  const activeCount = ['category', 'campus', 'status', 'from', 'to'].filter((k) => filters[k]).length;
+  const activeCount = ['category', 'location', 'from', 'to'].filter((k) => filters[k]).length;
 
   return (
     <div className="space-y-3">
@@ -108,7 +106,7 @@ export function ItemFilters({ type, filters, onChange, onReset, resetKey = 0 }) 
         </div>
       </div>
 
-      <div className={cn('grid gap-3 sm:grid-cols-2 lg:grid-cols-5', open ? 'grid' : 'hidden lg:grid')}>
+      <div className={cn('grid gap-3 sm:grid-cols-2 lg:grid-cols-4', open ? 'grid' : 'hidden lg:grid')}>
         <div>
           <label htmlFor="f-category" className="mb-1 block text-xs font-medium text-slate-500">
             Category
@@ -123,30 +121,17 @@ export function ItemFilters({ type, filters, onChange, onReset, resetKey = 0 }) 
           </Select>
         </div>
         <div>
-          <label htmlFor="f-campus" className="mb-1 block text-xs font-medium text-slate-500">
-            Campus
+          <label htmlFor="f-location" className="mb-1 block text-xs font-medium text-slate-500">
+            Location
           </label>
-          <Select id="f-campus" value={filters.campus ?? ''} onChange={(e) => onChange({ campus: e.target.value })}>
-            <option value="">All campuses</option>
-            {campuses.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <label htmlFor="f-status" className="mb-1 block text-xs font-medium text-slate-500">
-            Status
-          </label>
-          <Select id="f-status" value={filters.status ?? ''} onChange={(e) => onChange({ status: e.target.value })}>
-            <option value="">All statuses</option>
-            {PUBLIC_STATUSES[type].map((s) => (
-              <option key={s} value={s}>
-                {statusMap[s].label}
-              </option>
-            ))}
-          </Select>
+          <Combobox
+            id="f-location"
+            value={filters.location ?? ''}
+            onChange={(v) => onChange({ location: v })}
+            allLabel="All locations"
+            placeholder="All locations"
+            options={locations.filter((l) => !l.is_custody_point).map((l) => ({ value: l.id, label: l.name }))}
+          />
         </div>
         <div>
           <label htmlFor="f-from" className="mb-1 block text-xs font-medium text-slate-500">

@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { CalendarDays, ImageOff, MapPin } from 'lucide-react';
-import { StatusBadge } from '@/components/common/Badge';
+import { Badge } from '@/components/common/Badge';
 import { Skeleton } from '@/components/common/Feedback';
 import { formatDate } from '@/utils/format';
 import { itemImageUrl } from '@/utils/storage';
@@ -13,7 +13,7 @@ export function ItemCard({ item, type }) {
   const href = `/${type}/${item.id}`;
   const image = itemImageUrl(item.image_path);
   const date = type === 'lost' ? item.date_lost : item.date_found;
-  const place = [item.location?.name, item.campus?.code ?? item.campus?.name].filter(Boolean).join(' · ');
+  const place = item.location?.name;
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition-shadow hover:shadow-pop">
@@ -32,7 +32,9 @@ export function ItemCard({ item, type }) {
           </div>
         )}
         <span className="absolute top-3 left-3">
-          <StatusBadge type={type} status={item.status} className="bg-white/95 shadow-card" />
+          <Badge tone={type === 'lost' ? 'red' : 'green'} className="bg-white/95 shadow-card">
+            {type === 'lost' ? 'Lost' : 'Found'}
+          </Badge>
         </span>
       </Link>
 

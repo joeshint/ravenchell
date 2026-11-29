@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { getErrorMessage } from '@/utils/errors';
-import { getAnalytics } from '@/services/admin.service';
+import { countByStatus, getAnalytics } from '@/services/admin.service';
 
 /** Paginated admin list keyed under ['admin', name, params]. */
 export function useAdminList(name, fetcher, params) {
@@ -39,5 +39,14 @@ export function useAdminMutation(mutationFn, { successMessage, silentError = fal
     onError: (err) => {
       if (!silentError) toast.error(getErrorMessage(err));
     },
+  });
+}
+
+/** Row counts per status for tab badges; refreshed by every admin mutation. */
+export function useStatusCounts(table, statuses) {
+  return useQuery({
+    queryKey: ['admin', 'counts', table],
+    queryFn: () => countByStatus(table, statuses),
+    staleTime: 30_000,
   });
 }

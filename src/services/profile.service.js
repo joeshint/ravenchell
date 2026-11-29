@@ -5,7 +5,7 @@ import { removeFile, uploadFile } from './storage.service';
 export async function updateProfile(userId, values) {
   const patch = {
     full_name: values.fullName,
-    department: values.department,
+    department: values.department?.trim() || null,
     user_type: values.userType,
     phone: values.phone || null,
   };

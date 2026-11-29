@@ -26,10 +26,14 @@ const PRIVATE_TABLE = { lost: 'lost_item_private', found: 'found_item_private' }
 const PRIVATE_FK = { lost: 'lost_item_id', found: 'found_item_id' };
 const DATE_COLUMN = { lost: 'date_lost', found: 'date_found' };
 
-/** Statuses that appear in public listings. */
+/**
+ * Statuses shown in public listings: only items that are still open. Once a
+ * lost item is recovered or a found item is claimed/returned it drops out of
+ * the listings automatically (admins still see it in the records).
+ */
 export const PUBLIC_STATUSES = {
-  lost: ['approved', 'resolved'],
-  found: ['verified', 'claimed', 'released'],
+  lost: ['approved'],
+  found: ['verified'],
 };
 
 const escapeLike = (s) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
@@ -50,15 +54,13 @@ export function normalizeReference(term) {
  */
 export async function listItems(
   type,
-  { q, category, campus, status, from, to, sort = 'newest', page = 1, pageSize = PAGE_SIZE } = {},
+  { q, category, campus, location, from, to, sort = 'newest', page = 1, pageSize = PAGE_SIZE } = {},
 ) {
   let query = supabase
     .from(TABLE[type])
     .select(type === 'lost' ? LOST_LIST_COLUMNS : FOUND_LIST_COLUMNS, { count: 'exact' });
 
-  query = PUBLIC_STATUSES[type].includes(status)
-    ? query.eq('status', status)
-    : query.in('status', PUBLIC_STATUSES[type]);
+  query = query.in('status', PUBLIC_STATUSES[type]);
 
   const term = q?.trim();
   if (term) {
@@ -67,6 +69,7 @@ export async function listItems(
   }
   if (category) query = query.eq('category_id', category);
   if (campus) query = query.eq('campus_id', campus);
+  if (location) query = query.eq('location_id', location);
   if (from) query = query.gte(DATE_COLUMN[type], from);
   if (to) query = query.lte(DATE_COLUMN[type], to);
 

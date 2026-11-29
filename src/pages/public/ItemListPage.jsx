@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { PackageCheck, PackageSearch, Plus } from 'lucide-react';
 import { useItemList } from '@/hooks/useItems';
-import { useAuth } from '@/hooks/useAuth';
+import { useReportLink } from '@/hooks/useReportLink';
+import { useInShell } from '@/components/layout/shell-context';
 import { PAGE_SIZE } from '@/lib/constants';
 import { Button } from '@/components/common/Button';
 import { EmptyState, ErrorState } from '@/components/common/Feedback';
@@ -11,25 +12,26 @@ import { ItemCard, ItemCardSkeleton } from '@/components/items/ItemCard';
 import { ItemListRow } from '@/components/items/ItemListRow';
 import { ItemFilters } from '@/components/items/ItemFilters';
 
-const FILTER_KEYS = ['q', 'category', 'campus', 'status', 'from', 'to', 'sort', 'view'];
+const FILTER_KEYS = ['q', 'category', 'location', 'from', 'to', 'sort', 'view'];
 
 const COPY = {
   lost: {
     title: 'Lost items',
-    description: 'Items reported missing by the CvSU community. Seen one of these? Report it as found.',
+    description: 'Items reported missing within CvSU Main Campus. Seen one of these? Report it as found.',
     icon: PackageSearch,
-    cta: { to: '/report/lost', label: 'Report a lost item' },
+    cta: 'Report a lost item',
   },
   found: {
     title: 'Found items',
-    description: 'Verified items turned in on campus. If one is yours, open it and submit a claim.',
+    description: 'Verified items turned in at CvSU Main Campus. If one is yours, open it and submit a claim.',
     icon: PackageCheck,
-    cta: { to: '/report/found', label: 'Report a found item' },
+    cta: 'Report a found item',
   },
 };
 
 export default function ItemListPage({ type }) {
-  const { isAuthenticated } = useAuth();
+  const inShell = useInShell();
+  const reportLink = useReportLink(type);
   const [params, setParams] = useSearchParams();
   const [resetKey, setResetKey] = useState(0);
   const copy = COPY[type];
@@ -81,14 +83,14 @@ export default function ItemListPage({ type }) {
   const hasFilters = FILTER_KEYS.some((k) => k !== 'sort' && k !== 'view' && filters[k]);
 
   return (
-    <div className="container-page py-8 lg:py-10">
+    <div className={inShell ? undefined : 'container-page py-8 lg:py-10'}>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{copy.title}</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">{copy.description}</p>
         </div>
-        <Button to={isAuthenticated ? copy.cta.to : '/login'} state={isAuthenticated ? undefined : { from: { pathname: copy.cta.to } }} icon={Plus}>
-          {copy.cta.label}
+        <Button {...reportLink} icon={Plus}>
+          {copy.cta}
         </Button>
       </div>
 

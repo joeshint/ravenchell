@@ -25,7 +25,7 @@ export async function signUp({ fullName, studentEmployeeId, email, department, u
       data: {
         full_name: fullName.trim(),
         student_employee_id: studentEmployeeId.trim(),
-        department: department.trim(),
+        department: department?.trim() || null,
         user_type: userType,
       },
     },

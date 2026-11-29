@@ -25,7 +25,7 @@ export function AuthLayout() {
         <Logo light className="relative" />
         <div className="relative max-w-md">
           <h2 className="text-3xl leading-tight font-semibold">
-            Helping the CvSU community bring belongings back home.
+            Helping the CvSU - Main Campus community bring belongings back home.
           </h2>
           <ul className="mt-8 space-y-4">
             {POINTS.map((p) => (
@@ -36,7 +36,7 @@ export function AuthLayout() {
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-brand-200">Cavite State University · Lost and Found System</p>
+        <p className="relative text-xs text-brand-200">Cavite State University - Main Campus · Lost and Found System</p>
       </aside>
 
       <main id="main" className="flex flex-col bg-white">

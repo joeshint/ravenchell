@@ -73,7 +73,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="Admin dashboard"
-        description="Overview of reports, claims and activity across all campuses."
+        description="Overview of reports, claims and activity at CvSU - Main Campus."
         actions={
           <Button to="/admin/reports" variant="outline">
             Full analytics

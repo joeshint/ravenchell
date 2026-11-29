@@ -32,7 +32,7 @@ function EvidenceLink({ path }) {
 
 function StatusMessage({ claim, office }) {
   const custody = claim.found_item?.custody;
-  const place = custody ? `${custody.name}${custody.campus ? ` — ${custody.campus.name}` : ''}` : office;
+  const place = custody?.name ?? office;
   switch (claim.status) {
     case 'pending':
       return <Alert tone="info" title="Waiting for review">An administrator will review your claim soon.</Alert>;
@@ -116,7 +116,8 @@ export default function ClaimDetailsPage() {
                       <span className="font-mono text-xs">{item.reference_no}</span> · {item.category?.name}
                     </p>
                     <p className="text-sm text-slate-500">
-                      Found {formatDate(item.date_found)} · {item.campus?.name}
+                      Found {formatDate(item.date_found)}
+                      {item.location?.name && ` · ${item.location.name}`}
                     </p>
                   </div>
                 </Link>

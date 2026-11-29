@@ -1,12 +1,13 @@
 import { CheckCircle2, EyeOff, FileSearch, PackageCheck, ShieldCheck, Undo2 } from 'lucide-react';
 import { usePublicSettings } from '@/hooks/useLookups';
+import { DEFAULT_CLAIM_OFFICE } from '@/lib/constants';
 import { Button } from '@/components/common/Button';
 import { Card, CardBody } from '@/components/common/Card';
 
 const FAQ = [
   {
     q: 'Who can use the system?',
-    a: 'Any CvSU student, faculty member or university employee with an institutional email address. Anyone can browse verified listings without an account.',
+    a: 'Any student, faculty member or employee of CvSU - Main Campus with an institutional email address. Anyone can browse verified listings without an account.',
   },
   {
     q: 'Why is my report not visible yet?',
@@ -18,7 +19,11 @@ const FAQ = [
   },
   {
     q: 'What should I do with an item I found?',
-    a: 'Report it here, then turn it in to the security office or the Office of Student Affairs on your campus. Select that office as the custody location in your report.',
+    a: 'Report it here, then turn it in to the University Civil Security Services (UCSS) Office. UCSS keeps found items until they are released to their owners.',
+  },
+  {
+    q: 'Does this cover other CvSU campuses?',
+    a: 'No. The system covers CvSU - Main Campus (Indang) only. Items lost or found at satellite campuses should be reported to that campus directly.',
   },
   {
     q: 'What do I bring when claiming?',
@@ -28,26 +33,26 @@ const FAQ = [
 
 export default function AboutPage() {
   const { data: settings } = usePublicSettings();
-  const office = settings?.claim_office || 'Office of Student Affairs and Services (OSAS)';
+  const office = settings?.claim_office || DEFAULT_CLAIM_OFFICE;
 
   return (
     <div className="container-page py-12 lg:py-16">
       <div className="max-w-3xl">
         <p className="text-sm font-semibold text-brand-700">About the system</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
-          A safer, faster way to return lost belongings at CvSU
+          A safer, faster way to return lost belongings at CvSU - Main Campus
         </h1>
         <p className="mt-4 text-base text-slate-600">
           The CvSU Lost and Found System replaces scattered social media posts and paper logbooks with one verified,
-          searchable list for all campuses. Reports are reviewed by administrators, and ownership is verified privately
-          before any item is released.
+          searchable list for CvSU - Main Campus. Every report is tagged with the nearest campus landmark, reviewed by
+          administrators, and ownership is verified privately before any item is released by the UCSS Office.
         </p>
       </div>
 
       <div className="mt-12 grid gap-5 md:grid-cols-3">
         {[
           { icon: FileSearch, title: 'For owners', text: 'Report what you lost, browse found items and claim yours with private verification.' },
-          { icon: PackageCheck, title: 'For finders', text: 'Report what you found and where you turned it in. You will be notified when it is returned.' },
+          { icon: PackageCheck, title: 'For finders', text: 'Report what you found and turn it in to the UCSS Office. You will be notified when it is returned.' },
           { icon: ShieldCheck, title: 'For administrators', text: 'Review reports, verify claims, record releases and track everything in an audit log.' },
         ].map(({ icon: Icon, title, text }) => (
           <Card key={title}>

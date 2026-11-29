@@ -70,7 +70,7 @@ export default function MyClaimsPage() {
                   </div>
                   <p className="mt-1 text-sm text-slate-500">
                     <span className="font-mono text-xs">{c.reference_no}</span> · Submitted {formatDate(c.created_at)}
-                    {c.found_item?.campus && ` · ${c.found_item.campus.name}`}
+                    {c.found_item?.location && ` · ${c.found_item.location.name}`}
                   </p>
                 </div>
                 <ChevronRight className="size-5 shrink-0 text-slate-400" />

@@ -38,7 +38,7 @@ const EXPORTS = {
       { header: 'Reference no.', value: (r) => r.reference_no },
       { header: 'Item', value: (r) => r.item_name },
       { header: 'Category', value: (r) => r.category?.name },
-      { header: 'Campus', value: (r) => r.campus?.name },
+      { header: 'Location', value: (r) => r.location?.name },
       { header: 'Status', value: (r) => r.status },
       { header: 'Date lost', value: (r) => r.date_lost },
       { header: 'Reported at', value: (r) => r.created_at },
@@ -52,7 +52,7 @@ const EXPORTS = {
       { header: 'Reference no.', value: (r) => r.reference_no },
       { header: 'Item', value: (r) => r.item_name },
       { header: 'Category', value: (r) => r.category?.name },
-      { header: 'Campus', value: (r) => r.campus?.name },
+      { header: 'Location', value: (r) => r.location?.name },
       { header: 'Status', value: (r) => r.status },
       { header: 'Date found', value: (r) => r.date_found },
       { header: 'Reported at', value: (r) => r.created_at },
@@ -200,21 +200,26 @@ export default function ReportsPage() {
                 >
                   <GroupedBars data={a.by_category} labelWidth={150} />
                 </ChartCard>
-                <ChartCard
-                  title="By campus"
-                  seriesKeys={['lost', 'found', 'returned']}
-                  table={{
-                    columns: [
-                      { key: 'name', header: 'Campus' },
-                      { key: 'lost', header: 'Lost', numeric: true },
-                      { key: 'found', header: 'Found', numeric: true },
-                      { key: 'returned', header: 'Returned', numeric: true },
-                    ],
-                    rows: a.by_campus,
-                  }}
-                >
-                  <GroupedBars data={a.by_campus} keys={['lost', 'found', 'returned']} labelKey="code" labelWidth={80} />
-                </ChartCard>
+                <Card>
+                  <CardHeader title="Top locations" description="Where items are most often lost or found." />
+                  <CardBody>
+                    {a.top_locations.length === 0 ? (
+                      <p className="text-sm text-slate-500">No reports with a location in this range.</p>
+                    ) : (
+                      <ol className="divide-y divide-slate-100">
+                        {a.top_locations.map((l, i) => (
+                          <li key={l.name} className="flex items-center justify-between gap-3 py-2 text-sm">
+                            <span className="text-slate-700">
+                              <span className="mr-2 text-slate-400 tabular-nums">{i + 1}.</span>
+                              {l.name}
+                            </span>
+                            <span className="font-medium text-slate-900 tabular-nums">{formatNumber(l.total)}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </CardBody>
+                </Card>
               </div>
 
               <div className="grid gap-6 lg:grid-cols-2">
@@ -229,26 +234,6 @@ export default function ReportsPage() {
                         </div>
                       ))}
                     </dl>
-                  </CardBody>
-                </Card>
-                <Card>
-                  <CardHeader title="Top locations" description="Where items are most often lost or found." />
-                  <CardBody>
-                    {a.top_locations.length === 0 ? (
-                      <p className="text-sm text-slate-500">No reports with a location in this range.</p>
-                    ) : (
-                      <ol className="divide-y divide-slate-100">
-                        {a.top_locations.map((l, i) => (
-                          <li key={`${l.campus_code}-${l.name}`} className="flex items-center justify-between gap-3 py-2 text-sm">
-                            <span className="text-slate-700">
-                              <span className="mr-2 text-slate-400 tabular-nums">{i + 1}.</span>
-                              {l.name} <span className="text-xs text-slate-400">· {l.campus_code}</span>
-                            </span>
-                            <span className="font-medium text-slate-900 tabular-nums">{formatNumber(l.total)}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
                   </CardBody>
                 </Card>
               </div>

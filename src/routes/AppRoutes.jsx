@@ -1,10 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { createBrowserRouter } from 'react-router';
-import { ADMIN_ROLES } from '@/lib/constants';
+import { createBrowserRouter, Navigate, useParams } from 'react-router';
+import { ADMIN_ROLES, REPORT_PARAM } from '@/lib/constants';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AuthLayout } from '@/components/layout/AuthLayout';
 import { UserLayout } from '@/components/layout/UserLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
+import { RootLayout } from '@/components/layout/RootLayout';
+import { SiteLayout } from '@/components/layout/SiteLayout';
 import { FullPageSpinner } from '@/components/common/Feedback';
 import { NotFoundPage, RouteErrorPage } from '@/pages/public/ErrorPages';
 import { GuestOnly, RequireAuth, RequireRole } from './guards';
@@ -19,8 +21,6 @@ const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
 const ItemListPage = lazy(() => import('@/pages/public/ItemListPage'));
 const ItemDetailsPage = lazy(() => import('@/pages/public/ItemDetailsPage'));
 const DashboardPage = lazy(() => import('@/pages/user/DashboardPage'));
-const ReportItemPage = lazy(() => import('@/pages/user/ReportItemPage'));
-const EditReportPage = lazy(() => import('@/pages/user/EditReportPage'));
 const MyReportsPage = lazy(() => import('@/pages/user/MyReportsPage'));
 const MyClaimsPage = lazy(() => import('@/pages/user/MyClaimsPage'));
 const ClaimDetailsPage = lazy(() => import('@/pages/user/ClaimDetailsPage'));
@@ -38,6 +38,12 @@ const ReportsPage = lazy(() => import('@/pages/admin/ReportsPage'));
 const AdminActivityLogsPage = lazy(() => import('@/pages/admin/AdminActivityLogsPage'));
 const AdminSettingsPage = lazy(() => import('@/pages/admin/AdminSettingsPage'));
 
+/** Old edit links: editing is a modal on the report page now. */
+function EditRedirect() {
+  const { type, id } = useParams();
+  return <Navigate to={type === 'lost' || type === 'found' ? `/${type}/${id}` : '/my-reports'} replace />;
+}
+
 /** `props.key` separates instances that share a component (e.g. lost vs found). */
 function page(Component, props = {}) {
   const { key, ...rest } = props;
@@ -51,6 +57,7 @@ function page(Component, props = {}) {
 
 export const router = createBrowserRouter([
   {
+    element: <RootLayout />,
     errorElement: <RouteErrorPage />,
     children: [
       // ---------------------------------------------------------------- public
@@ -59,11 +66,17 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: page(LandingPage) },
           { path: 'about', element: page(AboutPage) },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        // Public listings; signed-in users see them inside their own layout.
+        element: <SiteLayout />,
+        children: [
           { path: 'lost', element: page(ItemListPage, { key: 'lost', type: 'lost' }) },
           { path: 'lost/:id', element: page(ItemDetailsPage, { key: 'lost', type: 'lost' }) },
           { path: 'found', element: page(ItemListPage, { key: 'found', type: 'found' }) },
           { path: 'found/:id', element: page(ItemDetailsPage, { key: 'found', type: 'found' }) },
-          { path: '*', element: <NotFoundPage /> },
         ],
       },
 
@@ -95,10 +108,11 @@ export const router = createBrowserRouter([
         ),
         children: [
           { path: 'dashboard', element: page(DashboardPage) },
-          { path: 'report/lost', element: page(ReportItemPage, { key: 'lost', type: 'lost' }) },
-          { path: 'report/found', element: page(ReportItemPage, { key: 'found', type: 'found' }) },
+          // Report forms are modals now; old links open them on My Reports.
+          { path: 'report/lost', element: <Navigate to={`/my-reports?${REPORT_PARAM}=lost`} replace /> },
+          { path: 'report/found', element: <Navigate to={`/my-reports?${REPORT_PARAM}=found`} replace /> },
           { path: 'my-reports', element: page(MyReportsPage) },
-          { path: 'my-reports/:type/:id/edit', element: page(EditReportPage) },
+          { path: 'my-reports/:type/:id/edit', element: <EditRedirect /> },
           { path: 'my-claims', element: page(MyClaimsPage) },
           { path: 'my-claims/:id', element: page(ClaimDetailsPage) },
           { path: 'found/:id/claim', element: page(ClaimItemPage) },

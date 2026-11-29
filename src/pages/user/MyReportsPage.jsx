@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { CheckCircle2, Eye, FileSearch, PackageCheck, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useDeleteReport, useMarkLostRecovered, useMyReports } from '@/hooks/useItems';
+import { useReportLink } from '@/hooks/useReportLink';
 import { formatDate } from '@/utils/format';
 import { PageHeader } from '@/components/common/Card';
 import { StatusBadge } from '@/components/common/Badge';
@@ -10,10 +11,11 @@ import { Tabs } from '@/components/common/Tabs';
 import { ConfirmDialog } from '@/components/common/Modal';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/Feedback';
 import { ItemThumb } from '@/components/items/ItemThumb';
+import { EditReportDialog } from '@/components/forms/EditReportDialog';
 
 const EDITABLE = { lost: 'pending', found: 'pending_verification' };
 
-function ReportRow({ type, item, onDelete, onRecovered }) {
+function ReportRow({ type, item, onEdit, onDelete, onRecovered }) {
   const editable = item.status === EDITABLE[type];
   const canRecover = type === 'lost' && ['pending', 'approved'].includes(item.status);
   const date = type === 'lost' ? item.date_lost : item.date_found;
@@ -40,7 +42,7 @@ function ReportRow({ type, item, onDelete, onRecovered }) {
           View
         </Button>
         {editable && (
-          <Button to={`/my-reports/${type}/${item.id}/edit`} variant="outline" size="sm" icon={Pencil}>
+          <Button variant="outline" size="sm" icon={Pencil} onClick={() => onEdit(item)}>
             Edit
           </Button>
         )}
@@ -69,6 +71,9 @@ export default function MyReportsPage() {
   const recover = useMarkLostRecovered();
   const [toDelete, setToDelete] = useState(null);
   const [toRecover, setToRecover] = useState(null);
+  const [toEdit, setToEdit] = useState(null);
+  const reportLost = useReportLink('lost');
+  const reportFound = useReportLink('found');
 
   return (
     <div>
@@ -77,11 +82,11 @@ export default function MyReportsPage() {
         description="Everything you have reported. Pending reports can be edited or deleted until they are reviewed."
         actions={
           <>
-            <Button to="/report/lost" variant="outline" icon={Plus}>
-              Lost item
+            <Button {...reportLost} variant="outline" icon={Plus}>
+              Report lost item
             </Button>
-            <Button to="/report/found" icon={Plus}>
-              Found item
+            <Button {...reportFound} icon={Plus}>
+              Report found item
             </Button>
           </>
         }
@@ -112,11 +117,11 @@ export default function MyReportsPage() {
           title={type === 'lost' ? 'No lost-item reports yet' : 'No found-item reports yet'}
           description={
             type === 'lost'
-              ? 'If you lose something on campus, report it here so others can help.'
+              ? 'If you lose something within Main Campus, report it here so others can help.'
               : 'Found something? Report it so the owner can claim it.'
           }
           action={
-            <Button to={`/report/${type}`} icon={Plus}>
+            <Button {...(type === 'lost' ? reportLost : reportFound)} icon={Plus}>
               Report {type === 'lost' ? 'a lost' : 'a found'} item
             </Button>
           }
@@ -124,11 +129,12 @@ export default function MyReportsPage() {
       ) : (
         <ul className="space-y-3">
           {current.data.map((item) => (
-            <ReportRow key={item.id} type={type} item={item} onDelete={setToDelete} onRecovered={setToRecover} />
+            <ReportRow key={item.id} type={type} item={item} onEdit={setToEdit} onDelete={setToDelete} onRecovered={setToRecover} />
           ))}
         </ul>
       )}
 
+      {toEdit && <EditReportDialog key={toEdit.id} type={type} id={toEdit.id} onClose={() => setToEdit(null)} />}
       <ConfirmDialog
         open={Boolean(toDelete)}
         onClose={() => setToDelete(null)}
@@ -143,7 +149,7 @@ export default function MyReportsPage() {
         onClose={() => setToRecover(null)}
         tone="primary"
         title="Mark as recovered?"
-        description={toRecover && `“${toRecover.item_name}” will be marked as recovered and shown as returned in the listings.`}
+        description={toRecover && `“${toRecover.item_name}” will be marked as recovered and removed from the public listings.`}
         confirmLabel="Yes, I got it back"
         loading={recover.isPending}
         onConfirm={() => recover.mutate(toRecover.id, { onSuccess: () => setToRecover(null) })}

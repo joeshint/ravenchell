@@ -43,7 +43,7 @@ export function Navbar() {
           {isAuthenticated ? (
             <>
               <span className="hidden sm:block">
-                <Button to="/report/lost" size="sm" icon={Plus}>
+                <Button to="/my-reports" size="sm" icon={Plus}>
                   Report item
                 </Button>
               </span>
@@ -81,7 +81,7 @@ export function Navbar() {
               </NavLink>
             ))}
             {isAuthenticated ? (
-              <Button to="/report/lost" icon={Plus} className="mt-2" onClick={() => setMobileOpen(false)}>
+              <Button to="/my-reports" icon={Plus} className="mt-2" onClick={() => setMobileOpen(false)}>
                 Report an item
               </Button>
             ) : (

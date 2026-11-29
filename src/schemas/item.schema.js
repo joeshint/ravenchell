@@ -30,8 +30,8 @@ const baseFields = {
     .min(1, 'Select the date')
     .refine((v) => v <= manilaToday(), { message: 'The date cannot be in the future' }),
   time: z.string().optional(),
-  campusId: z.string().min(1, 'Select a campus'),
-  locationId: z.string().optional(),
+  campusId: z.string().min(1, 'Campus is missing — reload the page'),
+  locationId: z.string().min(1, 'Select the nearest location'),
   locationDetails: text(300, 'Location details'),
   identifyingDetails: text(2000, 'Identifying details'),
 };

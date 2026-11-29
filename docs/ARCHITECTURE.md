@@ -253,7 +253,8 @@ Read on `claim-evidence`: object owner or admin. Delete on own folder only.
 │  │  ├─ 0004_rls_policies.sql
 │  │  ├─ 0005_rpc.sql
 │  │  ├─ 0006_storage.sql
-│  │  └─ 0007_reference_data.sql  # settings, categories, campuses, locations (all environments)
+│  │  ├─ 0007_reference_data.sql  # settings, categories, campuses, locations (all environments)
+│  │  └─ 0008_main_campus_locations.sql  # Main Campus only: landmarks, UCSS custody / claim office
 │  ├─ tests/
 │  │  ├─ rls_test.sql          # 112 checks, runs in a rolled-back transaction
 │  │  └─ local/                # offline runner: PGlite + Supabase stub

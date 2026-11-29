@@ -14,7 +14,17 @@ let savedBodyOverflow = '';
  * Accessible modal: Escape closes, focus moves into the dialog and returns to
  * the trigger on close, the page behind cannot scroll.
  */
-export function Modal({ open, onClose, title, description, children, footer, size = 'md', dismissible = true }) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = 'md',
+  dismissible = true,
+  closeOnBackdrop = true,
+}) {
   const titleId = useId();
   const panelRef = useRef(null);
   // Keep the latest callbacks without re-running the focus effect on every render.
@@ -74,7 +84,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       <div
         className="absolute inset-0 bg-slate-900/50"
         aria-hidden="true"
-        onClick={dismissible ? onClose : undefined}
+        onClick={dismissible && closeOnBackdrop ? onClose : undefined}
       />
       <div
         ref={panelRef}
@@ -88,7 +98,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <h2 id={titleId} className="text-base font-semibold text-slate-900">
               {title}
             </h2>

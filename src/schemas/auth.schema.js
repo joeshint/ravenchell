@@ -38,7 +38,7 @@ export function makeRegisterSchema(allowedDomains = []) {
         .refine((v) => domains.length === 0 || domains.some((d) => v.endsWith(`@${d}`)), {
           message: domains.length ? `Use your CvSU email (@${domains.join(', @')})` : 'Invalid email',
         }),
-      department: z.string().trim().min(2, 'Enter your college or department').max(150, 'Too long'),
+      department: z.string().trim().max(150, 'Too long').refine((v) => v === '' || v.length >= 2, { message: 'Enter at least 2 characters or leave it blank' }),
       userType: z.enum(['student', 'faculty', 'personnel'], { error: 'Select your user type' }),
       password,
       confirmPassword: z.string().min(1, 'Confirm your password'),

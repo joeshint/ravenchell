@@ -1,28 +1,22 @@
-import {
-  Bell,
-  ClipboardList,
-  FileSearch,
-  FileText,
-  LayoutDashboard,
-  PackageCheck,
-  PackageSearch,
-  SearchCheck,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react';
+import { ClipboardList, FileText, LayoutDashboard, PackageSearch, SearchCheck, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/common/Button';
 import { AppShell } from './AppShell';
 
+/*
+ * Kept short on purpose. Report forms open as modals from My Reports (and the
+ * dashboard), notifications live under the bell, and profile settings under
+ * the account menu in the header.
+ */
 const NAV = [
   {
     items: [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }],
   },
   {
-    label: 'Report',
+    label: 'Browse',
     items: [
-      { to: '/report/lost', label: 'Report Lost Item', icon: FileSearch },
-      { to: '/report/found', label: 'Report Found Item', icon: PackageCheck },
+      { to: '/lost', label: 'Lost Items', icon: PackageSearch },
+      { to: '/found', label: 'Found Items', icon: SearchCheck },
     ],
   },
   {
@@ -30,15 +24,6 @@ const NAV = [
     items: [
       { to: '/my-reports', label: 'My Reports', icon: FileText },
       { to: '/my-claims', label: 'My Claims', icon: ClipboardList },
-      { to: '/notifications', label: 'Notifications', icon: Bell },
-      { to: '/profile', label: 'Profile Settings', icon: UserRound },
-    ],
-  },
-  {
-    label: 'Browse',
-    items: [
-      { to: '/lost', label: 'Lost Items', icon: PackageSearch },
-      { to: '/found', label: 'Found Items', icon: SearchCheck },
     ],
   },
 ];

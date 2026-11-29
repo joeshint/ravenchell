@@ -5,14 +5,15 @@ export const ACTIVE_CLAIM_STATUSES = ['pending', 'under_review', 'approved'];
 
 const CLAIM_LIST_COLUMNS =
   'id, reference_no, status, created_at, updated_at, ' +
-  'found_item:found_items(id, reference_no, item_name, image_path, status, category:item_categories(name), campus:campuses(name, code))';
+  'found_item:found_items(id, reference_no, item_name, image_path, status, category:item_categories(name), campus:campuses(name, code), ' +
+  'location:campus_locations!found_items_location_id_fkey(name))';
 
 const CLAIM_DETAIL_COLUMNS =
   'id, reference_no, status, ownership_description, verification_answers, evidence_path, contact_phone, ' +
   'lost_item_id, review_notes, reviewed_at, released_at, released_to_name, release_notes, created_at, updated_at, ' +
   'lost_item:lost_items(id, reference_no, item_name), ' +
   'found_item:found_items(id, reference_no, item_name, image_path, status, date_found, ' +
-  'category:item_categories(name), campus:campuses(name, code), ' +
+  'category:item_categories(name), campus:campuses(name, code), location:campus_locations!found_items_location_id_fkey(name), ' +
   'custody:campus_locations!found_items_custody_location_id_fkey(name, campus:campuses(name)))';
 
 /**

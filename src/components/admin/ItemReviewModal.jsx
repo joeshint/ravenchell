@@ -148,7 +148,6 @@ export function ItemReviewModal({ type, item, onClose }) {
                 {formatDate(isLost ? item.date_lost : item.date_found)}
                 {formatTime(isLost ? item.time_lost : item.time_found) && `, ${formatTime(isLost ? item.time_lost : item.time_found)}`}
               </Row>
-              <Row label="Campus">{item.campus?.name}</Row>
               <Row label="Location">{[item.location?.name, item.location_details].filter(Boolean).join(' — ')}</Row>
               {!isLost && <Row label="Kept at">{item.custody?.name}</Row>}
               {!isLost && item.verification_questions?.length > 0 && (

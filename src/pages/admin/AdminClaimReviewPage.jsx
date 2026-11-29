@@ -307,7 +307,7 @@ export default function AdminClaimReviewPage() {
                   </div>
                   <dl className="grid gap-3">
                     <Field label="Found">
-                      {formatDate(item.date_found)} · {item.location?.name ?? '—'}, {item.campus?.name}
+                      {formatDate(item.date_found)} · {item.location?.name ?? '—'}
                     </Field>
                     <Field label="Kept at">{item.custody?.name}</Field>
                     <Field label="Finder">

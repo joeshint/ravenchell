@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { ClipboardCheck, Eye, Search } from 'lucide-react';
-import { useAdminList } from '@/hooks/useAdmin';
+import { useNavigate, useSearchParams } from 'react-router';
+import { ClipboardCheck, Search } from 'lucide-react';
+import { useAdminList, useStatusCounts } from '@/hooks/useAdmin';
 import { ADMIN_PAGE_SIZE, listClaims } from '@/services/admin.service';
 import { CLAIM_STATUS } from '@/lib/constants';
-import { formatRelative } from '@/utils/format';
+import { formatSort, parseSort } from '@/utils/sort';
 import { PageHeader } from '@/components/common/Card';
 import { StatusBadge } from '@/components/common/Badge';
-import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/FormControls';
 import { Tabs } from '@/components/common/Tabs';
 import { Pagination } from '@/components/common/Pagination';
 import { DataTable } from '@/components/admin/DataTable';
+import { WaitingTime } from '@/components/admin/WaitingTime';
 import { ItemThumb } from '@/components/items/ItemThumb';
 
 const TABS = [
@@ -22,13 +22,19 @@ const TABS = [
   { value: 'rejected', label: 'Rejected' },
   { value: '', label: 'All' },
 ];
+const COUNTED = TABS.map((t) => t.value).filter(Boolean);
+/** Claims that still need an administrator to act. */
+const WAITING = ['pending', 'under_review', 'approved'];
 
 export default function AdminClaimsPage() {
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const counts = useStatusCounts('claim_requests', COUNTED);
   const filters = useMemo(
     () => ({
       status: params.has('status') ? params.get('status') : 'pending',
       q: params.get('q') ?? '',
+      sort: parseSort(params.get('sort')),
       page: Math.max(1, Number(params.get('page')) || 1),
     }),
     [params],
@@ -55,11 +61,13 @@ export default function AdminClaimsPage() {
     {
       key: 'claim',
       header: 'Claim',
+      sortKey: 'reference_no',
       render: (c) => <span className="font-mono text-xs text-slate-700">{c.reference_no}</span>,
     },
     {
       key: 'item',
       header: 'Item',
+      mobile: 'primary',
       render: (c) => (
         <div className="flex items-center gap-3">
           <ItemThumb path={c.found_item?.image_path} className="size-10" />
@@ -82,26 +90,25 @@ export default function AdminClaimsPage() {
         </div>
       ),
     },
-    { key: 'submitted', header: 'Submitted', render: (c) => formatRelative(c.created_at) },
-    { key: 'status', header: 'Status', render: (c) => <StatusBadge type="claim" status={c.status} /> },
     {
-      key: 'actions',
-      header: <span className="sr-only">Actions</span>,
-      className: 'text-right',
-      render: (c) => (
-        <Button to={`/admin/claims/${c.id}`} size="sm" variant="outline" icon={Eye}>
-          Review
-        </Button>
-      ),
+      key: 'submitted',
+      header: 'Submitted',
+      sortKey: 'created_at',
+      render: (c) => <WaitingTime value={c.created_at} waiting={WAITING.includes(c.status)} warnAfter={1} alertAfter={3} />,
     },
+    { key: 'status', header: 'Status', sortKey: 'status', render: (c) => <StatusBadge type="claim" status={c.status} /> },
   ];
+  const tabs = TABS.map((t) => ({
+    ...t,
+    count: t.value ? counts.data?.[t.value] : undefined,
+  }));
 
   return (
     <div className="space-y-5">
       <PageHeader title="Claim requests" description="Verify ownership, decide on claims and record releases." />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="max-w-full overflow-x-auto">
-          <Tabs label="Claim status" value={filters.status} onChange={(v) => update({ status: v })} options={TABS} />
+          <Tabs label="Claim status" value={filters.status} onChange={(v) => update({ status: v })} options={tabs} highlight="pending" />
         </div>
         <form
           role="search"
@@ -137,6 +144,10 @@ export default function AdminClaimsPage() {
         error={list.error}
         onRetry={list.refetch}
         dimmed={list.isPlaceholderData}
+        onRowClick={(c) => navigate(`/admin/claims/${c.id}`)}
+        rowLabel={(c) => `Claim ${c.reference_no} for ${c.found_item?.item_name ?? 'item'}`}
+        sort={filters.sort}
+        onSortChange={(s) => update({ sort: formatSort(s) })}
         empty={{
           icon: ClipboardCheck,
           title: `No ${CLAIM_STATUS[filters.status]?.label.toLowerCase() ?? ''} claims`,

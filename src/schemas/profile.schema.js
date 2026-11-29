@@ -14,7 +14,7 @@ export const profileSchema = z.object({
     .min(3, 'Enter your Student or Employee ID')
     .max(30, 'ID is too long')
     .regex(/^[A-Za-z0-9-]+$/, 'Use letters, numbers and hyphens only'),
-  department: z.string().trim().min(2, 'Enter your college or department').max(150, 'Too long'),
+  department: z.string().trim().max(150, 'Too long').refine((v) => v === '' || v.length >= 2, { message: 'Enter at least 2 characters or leave it blank' }),
   userType: z.enum(['student', 'faculty', 'personnel'], { error: 'Select your user type' }),
   phone: optionalPhone,
 });

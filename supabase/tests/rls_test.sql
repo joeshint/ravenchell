@@ -145,7 +145,7 @@ select tests.remember('found', (public.submit_found_report(
   p_date_found          => public.manila_today(),
   p_campus_id           => (select id from public.campuses where code = 'MAIN'),
   p_location_id         => (select cl.id from public.campus_locations cl join public.campuses c on c.id = cl.campus_id
-                            where c.code = 'MAIN' and cl.name = 'Library'),
+                            where c.code = 'MAIN' and cl.name = 'Ladislao N. Diwa Memorial Library'),
   p_image_path          => tests.id('bob')::text || '/phone.jpg',
   p_custody_location_id => (select cl.id from public.campus_locations cl join public.campuses c on c.id = cl.campus_id
                             where c.code = 'MAIN' and cl.is_custody_point limit 1),

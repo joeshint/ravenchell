@@ -73,7 +73,7 @@ export function AuthProvider({ children }) {
   // Accounts deactivated by an administrator are signed out immediately.
   useEffect(() => {
     if (profile && !profile.is_active) {
-      toast.error('Your account has been deactivated. Please contact the Office of Student Affairs.');
+      toast.error('Your account has been deactivated. Please contact the Lost and Found administrator.');
       signOut();
     }
   }, [profile, signOut]);

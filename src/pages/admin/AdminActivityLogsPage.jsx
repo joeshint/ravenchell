@@ -81,6 +81,7 @@ export default function AdminActivityLogsPage() {
     {
       key: 'action',
       header: 'Action',
+      mobile: 'primary',
       render: (l) => (
         <div>
           <p className="text-slate-800">{actionLabel(l.action)}</p>

@@ -162,6 +162,7 @@ export default function AdminCategoriesPage() {
     {
       key: 'name',
       header: 'Category',
+      mobile: 'primary',
       render: (c) => (
         <div className="flex items-center gap-3">
           <span className="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
@@ -180,6 +181,7 @@ export default function AdminCategoriesPage() {
     {
       key: 'actions',
       header: <span className="sr-only">Actions</span>,
+      mobile: 'footer',
       className: 'text-right whitespace-nowrap',
       render: (c) => (
         <div className="flex justify-end gap-1">
@@ -213,6 +215,8 @@ export default function AdminCategoriesPage() {
         isError={isError}
         error={error}
         onRetry={refetch}
+        onRowClick={setEditing}
+        rowLabel={(c) => `Edit ${c.name}`}
         empty={{ icon: Tags, title: 'No categories yet', description: 'Create the first category to enable reporting.' }}
       />
 

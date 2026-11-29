@@ -158,7 +158,7 @@ function ProfileForm({ profile }) {
               ))}
             </Select>
           </FormField>
-          <FormField label="College / Department" error={errors.department?.message} required className="sm:col-span-2">
+          <FormField label="College / Department" error={errors.department?.message} hint="Optional" className="sm:col-span-2">
             <Input list="profile-departments" {...register('department')} />
           </FormField>
           <datalist id="profile-departments">

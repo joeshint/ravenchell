@@ -31,9 +31,11 @@ const migDir = join(root, 'supabase', 'migrations');
 for (const f of readdirSync(migDir).sort()) await run(f, readFileSync(join(migDir, f), 'utf8'));
 // idempotency of reference data
 await run('0007 again', readFileSync(join(migDir, '0007_reference_data.sql'), 'utf8'));
+await run('0008 again', readFileSync(join(migDir, '0008_main_campus_locations.sql'), 'utf8'));
 
 const counts = await db.query(`select (select count(*) from public.item_categories) cats,
-  (select count(*) from public.campuses) campuses, (select count(*) from public.campus_locations) locs,
+  (select count(*) from public.campuses where is_active) campuses, (select count(*) from public.campus_locations where is_active) locs,
+  (select count(*) from public.campus_locations where is_active and is_custody_point) custody,
   (select count(*) from public.system_settings) settings`);
 console.log('reference data:', counts.rows[0]);
 

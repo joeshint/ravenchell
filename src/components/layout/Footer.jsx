@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { Logo } from '@/components/common/Logo';
 import { usePublicSettings } from '@/hooks/useLookups';
+import { DEFAULT_CLAIM_OFFICE } from '@/lib/constants';
 
 export function Footer() {
   const { data: settings } = usePublicSettings();
-  const office = settings?.claim_office || 'Office of Student Affairs and Services (OSAS)';
+  const office = settings?.claim_office || DEFAULT_CLAIM_OFFICE;
   const supportEmail = settings?.support_email;
 
   return (
@@ -13,7 +14,8 @@ export function Footer() {
         <div className="space-y-3 lg:col-span-2">
           <Logo />
           <p className="max-w-sm text-sm text-slate-500">
-            The official lost and found platform for Cavite State University students, faculty and personnel.
+            The official lost and found platform for students, faculty and personnel of Cavite State University - Main
+            Campus (Indang).
           </p>
         </div>
         <div>
@@ -36,7 +38,7 @@ export function Footer() {
       </div>
       <div className="border-t border-slate-200">
         <p className="container-page py-4 text-xs text-slate-500">
-          © {new Date().getFullYear()} Cavite State University · Lost and Found System
+          © {new Date().getFullYear()} Cavite State University - Main Campus · Lost and Found System
         </p>
       </div>
     </footer>

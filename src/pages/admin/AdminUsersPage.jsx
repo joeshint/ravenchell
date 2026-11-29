@@ -19,13 +19,14 @@ import { Alert } from '@/components/common/Feedback';
 import { ConfirmDialog, Modal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { DataTable } from '@/components/admin/DataTable';
+import { formatSort, parseSort } from '@/utils/sort';
 
 const ROLE_TONE = { user: 'slate', admin: 'blue', super_admin: 'gold' };
 
 const editSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter the full name').max(120),
   studentEmployeeId: z.string().trim().min(3, 'Enter the ID').max(30).regex(/^[A-Za-z0-9-]+$/, 'Letters, numbers and hyphens only'),
-  department: z.string().trim().min(2, 'Enter the college or department').max(150),
+  department: z.string().trim().max(150, 'Too long').refine((v) => v === '' || v.length >= 2, { message: 'Enter at least 2 characters or leave it blank' }),
   userType: z.enum(['student', 'faculty', 'personnel']),
 });
 
@@ -52,7 +53,7 @@ function EditUserDialog({ user, onClose }) {
   const submit = handleSubmit((v) => {
     setFormError(null);
     mutation.mutate(
-      { full_name: v.fullName, student_employee_id: v.studentEmployeeId, department: v.department, user_type: v.userType },
+      { full_name: v.fullName, student_employee_id: v.studentEmployeeId, department: v.department || null, user_type: v.userType },
       { onError: (err) => setFormError(getErrorMessage(err)) },
     );
   });
@@ -91,7 +92,7 @@ function EditUserDialog({ user, onClose }) {
             ))}
           </Select>
         </FormField>
-        <FormField label="College / Department" error={errors.department?.message} required className="sm:col-span-2">
+        <FormField label="College / Department" error={errors.department?.message} hint="Optional" className="sm:col-span-2">
           <Input {...register('department')} />
         </FormField>
         <p className="text-xs text-slate-500 sm:col-span-2">The sign-in email can only be changed by the user through Supabase Auth.</p>
@@ -109,6 +110,7 @@ export default function AdminUsersPage() {
       role: params.get('role') ?? '',
       userType: params.get('type') ?? '',
       active: params.get('active') ?? '',
+      sort: parseSort(params.get('sort')),
       page: Math.max(1, Number(params.get('page')) || 1),
     }),
     [params],
@@ -146,6 +148,8 @@ export default function AdminUsersPage() {
     {
       key: 'user',
       header: 'User',
+      sortKey: 'full_name',
+      mobile: 'primary',
       render: (u) => (
         <div className="flex items-center gap-3">
           <Avatar name={u.full_name} src={u.avatar_url} size="sm" />
@@ -163,6 +167,7 @@ export default function AdminUsersPage() {
     {
       key: 'type',
       header: 'Type · Department',
+      sortKey: 'user_type',
       render: (u) => (
         <div className="max-w-56">
           <p>{USER_TYPES.find((t) => t.value === u.user_type)?.label}</p>
@@ -173,6 +178,7 @@ export default function AdminUsersPage() {
     {
       key: 'role',
       header: 'Role',
+      sortKey: 'role',
       render: (u) =>
         isSuperAdmin && u.id !== me?.id ? (
           <Select
@@ -196,10 +202,11 @@ export default function AdminUsersPage() {
       header: 'Status',
       render: (u) => (u.is_active ? <Badge tone="green">Active</Badge> : <Badge tone="red">Deactivated</Badge>),
     },
-    { key: 'joined', header: 'Joined', render: (u) => formatDate(u.created_at) },
+    { key: 'joined', header: 'Joined', sortKey: 'created_at', className: 'whitespace-nowrap', render: (u) => formatDate(u.created_at) },
     {
       key: 'actions',
       header: <span className="sr-only">Actions</span>,
+      mobile: 'footer',
       className: 'text-right whitespace-nowrap',
       render: (u) => (
         <div className="flex justify-end gap-1">
@@ -288,6 +295,10 @@ export default function AdminUsersPage() {
         error={list.error}
         onRetry={list.refetch}
         dimmed={list.isPlaceholderData}
+        onRowClick={setEditing}
+        rowLabel={(u) => `Edit ${u.full_name}`}
+        sort={filters.sort}
+        onSortChange={(s) => update({ sort: formatSort(s) })}
         empty={{ icon: Users, title: 'No users found', description: 'Try a different search or filter.' }}
       />
       {list.data && (

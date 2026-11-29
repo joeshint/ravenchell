@@ -29,7 +29,10 @@ export const DEPARTMENT_SUGGESTIONS = [
   'College of Sports, Physical Education and Recreation (CSPEAR)',
   'College of Veterinary Medicine and Biomedical Sciences (CVMBS)',
   'Graduate School and Open Learning College',
+  'College of Tourism and Hospitality Management (CTHM)',
+  'Graduate School',
   'Office of Student Affairs and Services (OSAS)',
+  'University Civil Security Services (UCSS)',
   'Administration',
 ];
 
@@ -77,3 +80,11 @@ export const UPLOAD_LIMITS = {
 };
 
 export const PAGE_SIZE = 12;
+
+/** Search param that opens the report form modal on any page: ?report=lost|found */
+export const REPORT_PARAM = 'report';
+
+/** Office that keeps found items and releases them to owners. */
+export const DEFAULT_CLAIM_OFFICE = 'University Civil Security Services (UCSS) Office, CvSU Main Campus';
+
+export const CAMPUS_SCOPE = 'CvSU - Main Campus';

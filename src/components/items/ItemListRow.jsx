@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import { CalendarDays, MapPin } from 'lucide-react';
-import { StatusBadge } from '@/components/common/Badge';
 import { formatDate } from '@/utils/format';
 import { ItemThumb } from './ItemThumb';
 
@@ -8,7 +7,7 @@ import { ItemThumb } from './ItemThumb';
 export function ItemListRow({ item, type }) {
   const href = `/${type}/${item.id}`;
   const date = type === 'lost' ? item.date_lost : item.date_found;
-  const place = [item.location?.name, item.campus?.code ?? item.campus?.name].filter(Boolean).join(' · ');
+  const place = item.location?.name;
   return (
     <li>
       <Link
@@ -19,7 +18,6 @@ export function ItemListRow({ item, type }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="truncate font-semibold text-slate-900">{item.item_name}</h3>
-            <StatusBadge type={type} status={item.status} />
           </div>
           <p className="mt-0.5 text-xs font-medium text-brand-700">{item.category?.name}</p>
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">

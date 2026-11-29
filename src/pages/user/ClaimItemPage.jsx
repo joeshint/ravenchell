@@ -149,7 +149,8 @@ export default function ClaimItemPage() {
             </Link>
             <p className="text-sm text-slate-500">
               <span className="font-mono text-xs">{data.reference_no}</span> · {data.category?.name} · Found{' '}
-              {formatDate(data.date_found)} at {data.campus?.name}
+              {formatDate(data.date_found)}
+              {data.location?.name && ` near ${data.location.name}`}
             </p>
           </div>
         </CardBody>

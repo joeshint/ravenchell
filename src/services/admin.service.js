@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { normalizeReference } from './items.service';
+import { applySort } from '@/utils/sort';
 
 /**
  * Admin data access. Every call relies on the admin RLS policies and on the
@@ -17,6 +18,21 @@ const cleanForOr = (s) => s.replace(/[,()*:"\\]/g, ' ').trim();
 function paged(query, page, pageSize = ADMIN_PAGE_SIZE) {
   const start = (page - 1) * pageSize;
   return query.range(start, start + pageSize - 1);
+}
+
+/**
+ * Number of rows per status, e.g. { pending: 3, approved: 12 }, for tab badges.
+ * One cheap HEAD count per status (RLS still applies).
+ */
+export async function countByStatus(table, statuses) {
+  const results = await Promise.all(
+    statuses.map(async (status) => {
+      const { count, error } = await supabase.from(table).select('id', { count: 'exact', head: true }).eq('status', status);
+      if (error) throw error;
+      return [status, count ?? 0];
+    }),
+  );
+  return Object.fromEntries(results);
 }
 
 async function run(query) {
@@ -47,11 +63,17 @@ const ADMIN_ITEM_COLUMNS = {
     `${REPORTER('found_items')}`,
 };
 
-export async function listAdminItems(type, { q, status, campus, category, page = 1 } = {}) {
+const ITEM_SORTS = {
+  lost: ['item_name', 'created_at', 'date_lost', 'status'],
+  found: ['item_name', 'created_at', 'date_found', 'status'],
+};
+
+export async function listAdminItems(type, { q, status, campus, location, category, sort, page = 1 } = {}) {
   const table = type === 'lost' ? 'lost_items' : 'found_items';
   let query = supabase.from(table).select(ADMIN_ITEM_COLUMNS[type], { count: 'exact' });
   if (status) query = query.eq('status', status);
   if (campus) query = query.eq('campus_id', campus);
+  if (location) query = query.eq('location_id', location);
   if (category) query = query.eq('category_id', category);
   const term = q?.trim();
   if (term) {
@@ -61,7 +83,9 @@ export async function listAdminItems(type, { q, status, campus, category, page =
     else query = query.ilike('item_name', `%${escapeLike(term)}%`);
   }
   // Oldest pending first is the natural moderation queue; otherwise newest first.
-  query = query.order('created_at', { ascending: status === 'pending' || status === 'pending_verification' });
+  query = applySort(query, sort, ITEM_SORTS[type], (q2) =>
+    q2.order('created_at', { ascending: status === 'pending' || status === 'pending_verification' }),
+  );
   return run(paged(query, page));
 }
 
@@ -109,7 +133,7 @@ const CLAIM_DETAIL_COLUMNS =
   'custody:campus_locations!found_items_custody_location_id_fkey(name), ' +
   `${REPORTER('found_items')})`;
 
-export async function listClaims({ q, status, page = 1 } = {}) {
+export async function listClaims({ q, status, sort, page = 1 } = {}) {
   let query = supabase.from('claim_requests').select(CLAIM_LIST_COLUMNS, { count: 'exact' });
   if (status) query = query.eq('status', status);
   const term = q?.trim();
@@ -119,7 +143,9 @@ export async function listClaims({ q, status, page = 1 } = {}) {
       ? query.eq('reference_no', ref)
       : query.ilike('reference_no', `%${escapeLike(term.toUpperCase())}%`);
   }
-  query = query.order('created_at', { ascending: status === 'pending' });
+  query = applySort(query, sort, ['created_at', 'reference_no', 'status'], (q2) =>
+    q2.order('created_at', { ascending: status === 'pending' }),
+  );
   return run(paged(query, page));
 }
 
@@ -160,7 +186,7 @@ export async function releaseClaim(id, releasedToName, notes) {
 // -----------------------------------------------------------------------------
 // Users
 // -----------------------------------------------------------------------------
-export async function listUsers({ q, role, active, userType, page = 1 } = {}) {
+export async function listUsers({ q, role, active, userType, sort, page = 1 } = {}) {
   let query = supabase
     .from('profiles')
     .select('id, full_name, institutional_email, student_employee_id, department, user_type, role, is_active, avatar_url, created_at', {
@@ -175,7 +201,9 @@ export async function listUsers({ q, role, active, userType, page = 1 } = {}) {
     const like = `%${escapeLike(term)}%`;
     query = query.or(`full_name.ilike.${like},institutional_email.ilike.${like},student_employee_id.ilike.${like}`);
   }
-  query = query.order('created_at', { ascending: false });
+  query = applySort(query, sort, ['full_name', 'created_at', 'role', 'user_type'], (q2) =>
+    q2.order('created_at', { ascending: false }),
+  );
   return run(paged(query, page));
 }
 
@@ -269,8 +297,8 @@ export async function updateSetting(key, value) {
 export async function exportRows(type, { from, to } = {}) {
   const table = { lost: 'lost_items', found: 'found_items', claims: 'claim_requests' }[type];
   const columns = {
-    lost: 'reference_no, item_name, status, date_lost, created_at, category:item_categories(name), campus:campuses(name), reporter:profiles!lost_items_reporter_id_fkey(full_name, institutional_email)',
-    found: 'reference_no, item_name, status, date_found, created_at, released_at, category:item_categories(name), campus:campuses(name), reporter:profiles!found_items_reporter_id_fkey(full_name, institutional_email)',
+    lost: 'reference_no, item_name, status, date_lost, created_at, category:item_categories(name), location:campus_locations!lost_items_location_id_fkey(name), reporter:profiles!lost_items_reporter_id_fkey(full_name, institutional_email)',
+    found: 'reference_no, item_name, status, date_found, created_at, released_at, category:item_categories(name), location:campus_locations!found_items_location_id_fkey(name), reporter:profiles!found_items_reporter_id_fkey(full_name, institutional_email)',
     claims: 'reference_no, status, created_at, reviewed_at, released_at, released_to_name, claimant:profiles!claim_requests_claimant_id_fkey(full_name, institutional_email), found_item:found_items(reference_no, item_name)',
   }[type];
   let query = supabase.from(table).select(columns).order('created_at', { ascending: false }).limit(5000);

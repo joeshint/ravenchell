@@ -87,7 +87,7 @@ export default function RegisterPage() {
   return (
     <div>
       <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Create your account</h1>
-      <p className="mt-1 text-sm text-slate-500">For CvSU students, faculty and university personnel.</p>
+      <p className="mt-1 text-sm text-slate-500">For students, faculty and personnel of CvSU - Main Campus.</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
         {formError && <Alert tone="error">{formError}</Alert>}
@@ -120,8 +120,8 @@ export default function RegisterPage() {
           <Input type="email" autoComplete="email" placeholder={`juan.delacruz@${domains[0] ?? 'cvsu.edu.ph'}`} {...register('email')} />
         </FormField>
 
-        <FormField label="College / Department" error={errors.department?.message} required>
-          <Input list="department-suggestions" placeholder="Start typing your college…" {...register('department')} />
+        <FormField label="College / Department" error={errors.department?.message} hint="Optional">
+          <Input list="department-suggestions" placeholder="Start typing your college or office…" {...register('department')} />
         </FormField>
         <datalist id="department-suggestions">
           {DEPARTMENT_SUGGESTIONS.map((d) => (

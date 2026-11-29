@@ -16,6 +16,7 @@ import { getPublicStats } from '@/services/stats.service';
 import { getRecentFoundItems, getRecentLostItems } from '@/services/items.service';
 import { formatNumber } from '@/utils/format';
 import { useAuth } from '@/hooks/useAuth';
+import { useReportLink } from '@/hooks/useReportLink';
 import { Button } from '@/components/common/Button';
 import { EmptyState, ErrorState, Skeleton } from '@/components/common/Feedback';
 import { ItemCard, ItemCardSkeleton } from '@/components/items/ItemCard';
@@ -104,7 +105,7 @@ function RecentItems({ type }) {
           <p className="mt-1 text-sm text-slate-500">
             {type === 'found'
               ? 'Verified items waiting for their owners. Is one of them yours?'
-              : 'Help your fellow Caviteños — have you seen any of these?'}
+              : 'Help your fellow Caviteños — have you seen any of these around Main Campus?'}
           </p>
         </div>
         <Button to={`/${type}`} variant="outline" size="sm">
@@ -141,7 +142,7 @@ const STEPS = [
   {
     icon: FileSearch,
     title: 'Report',
-    text: 'Lost something? File a report. Found something? Turn it in and report it so the owner can find it.',
+    text: 'Lost something? File a report. Found something? Turn it in to the UCSS Office and report it so the owner can find it.',
   },
   {
     icon: ShieldCheck,
@@ -156,12 +157,14 @@ const STEPS = [
   {
     icon: Undo2,
     title: 'Return',
-    text: 'Once approved, pick up your item at the designated office with a valid CvSU ID.',
+    text: 'Once approved, pick up your item at the UCSS Office with a valid CvSU ID.',
   },
 ];
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
+  const reportLost = useReportLink('lost');
+  const reportFound = useReportLink('found');
   return (
     <>
       <section className="relative overflow-hidden bg-brand-800">
@@ -171,25 +174,21 @@ export default function LandingPage() {
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-brand-100">
               <span className="size-1.5 rounded-full bg-accent-400" aria-hidden="true" />
-              Cavite State University
+              Cavite State University · Main Campus
             </p>
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-              Lost something on campus? <span className="text-accent-300">Let's find it.</span>
+              Lost something on Main Campus? <span className="text-accent-300">Let's find it.</span>
             </h1>
             <p className="mt-4 max-w-xl text-base text-brand-100 sm:text-lg">
-              One place for CvSU students, faculty and personnel to report lost belongings, turn in found items and
-              claim them back securely.
+              One place for students, faculty and personnel of CvSU - Main Campus to report lost belongings, turn in
+              found items and claim them back securely.
             </p>
             <HeroSearch />
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button to={isAuthenticated ? '/report/lost' : '/register'} variant="secondary" icon={FileSearch}>
+              <Button {...(isAuthenticated ? reportLost : { to: '/register' })} variant="secondary" icon={FileSearch}>
                 I lost something
               </Button>
-              <Button
-                to={isAuthenticated ? '/report/found' : '/register'}
-                variant="outline-light"
-                icon={PackageCheck}
-              >
+              <Button {...(isAuthenticated ? reportFound : { to: '/register' })} variant="outline-light" icon={PackageCheck}>
                 I found something
               </Button>
             </div>
