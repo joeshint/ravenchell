@@ -181,18 +181,20 @@ export default function AdminUsersPage() {
       sortKey: 'role',
       render: (u) =>
         isSuperAdmin && u.id !== me?.id ? (
-          <Select
-            aria-label={`Role for ${u.full_name}`}
-            className="h-8 w-44 text-xs"
-            value={u.role}
-            onChange={(e) => setRoleChange({ user: u, role: e.target.value })}
-          >
-            {Object.entries(ROLES).map(([v, label]) => (
-              <option key={v} value={v}>
-                {label}
-              </option>
-            ))}
-          </Select>
+          <div className="w-36">
+            <Select
+              aria-label={`Role for ${u.full_name}`}
+              className="h-8 text-xs"
+              value={u.role}
+              onChange={(e) => setRoleChange({ user: u, role: e.target.value })}
+            >
+              {Object.entries(ROLES).map(([v, label]) => (
+                <option key={v} value={v}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </div>
         ) : (
           <Badge tone={ROLE_TONE[u.role]}>{ROLES[u.role]}</Badge>
         ),
@@ -263,27 +265,36 @@ export default function AdminUsersPage() {
             }}
           />
         </form>
-        <Select aria-label="Role" className="w-48" value={filters.role} onChange={(e) => update({ role: e.target.value })}>
-          <option value="">All roles</option>
-          {Object.entries(ROLES).map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="User type" className="w-44" value={filters.userType} onChange={(e) => update({ type: e.target.value })}>
-          <option value="">All user types</option>
-          {USER_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label="Account status" className="w-40" value={filters.active} onChange={(e) => update({ active: e.target.value })}>
-          <option value="">Any status</option>
-          <option value="active">Active</option>
-          <option value="inactive">Deactivated</option>
-        </Select>
+        {/* Filters sit side by side. Select is w-full, so the wrappers set each width. */}
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto">
+          <div className="sm:w-40">
+            <Select aria-label="Role" value={filters.role} onChange={(e) => update({ role: e.target.value })}>
+              <option value="">All roles</option>
+              {Object.entries(ROLES).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="sm:w-40">
+            <Select aria-label="User type" value={filters.userType} onChange={(e) => update({ type: e.target.value })}>
+              <option value="">All user types</option>
+              {USER_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="sm:w-36">
+            <Select aria-label="Account status" value={filters.active} onChange={(e) => update({ active: e.target.value })}>
+              <option value="">Any status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Deactivated</option>
+            </Select>
+          </div>
+        </div>
       </div>
 
       <DataTable

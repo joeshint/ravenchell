@@ -17,13 +17,14 @@ export function ItemCard({ item, type }) {
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition-shadow hover:shadow-pop">
-      <Link to={href} className="relative block aspect-[4/3] bg-slate-100" tabIndex={-1} aria-hidden="true">
+      {/* Fixed height so tall photos are cropped instead of stretching the card. */}
+      <Link to={href} className="relative block h-48 shrink-0 overflow-hidden bg-slate-100" tabIndex={-1} aria-hidden="true">
         {image ? (
           <img
             src={image}
             alt=""
             loading="lazy"
-            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
           />
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-1 text-slate-400">
@@ -73,7 +74,7 @@ export function ItemCard({ item, type }) {
 export function ItemCardSkeleton() {
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <Skeleton className="aspect-[4/3] rounded-none" />
+      <Skeleton className="h-48 rounded-none" />
       <div className="space-y-2.5 p-4">
         <Skeleton className="h-3 w-1/3" />
         <Skeleton className="h-4 w-3/4" />
